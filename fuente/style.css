@@ -117,3 +117,9 @@ body::after{content:"";position:fixed;inset:auto 0 0;height:calc(70px + env(safe
 /* Logo nuevo, con su aro negro completo */
 .logo{clip-path:none;scale:1;display:block}
 header h1::after{background:radial-gradient(circle at 32% 22%,#ffffff70,#fff0 58%)}
+/* Encabezado más compacto en teléfono */
+@media(max-width:699px){
+header{min-height:264px;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 26px}
+header h1{width:min(50%,196px);border-width:7px;box-shadow:0 2px 0 #c9a878,0 5px 0 #b98d50,0 10px 14px #0009,0 20px 34px #0009}
+.ig{width:44px;height:44px}.ig svg{width:24px;height:24px}
+}
