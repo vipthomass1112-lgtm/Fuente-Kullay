@@ -31,7 +31,7 @@ html=f'''<!DOCTYPE html>
 <div id="carga" role="status" aria-label="Cargando la carta"><img alt=""><i></i></div>
 <header><div class="slides" aria-hidden="true">{slides}</div><h1><img class="logo" src="{uri('logo.png')}" width="840" height="840" alt="Fuente Küllay, desde 2026"></h1><a class="ig" href="https://www.instagram.com/fuentekullay" target="_blank" rel="noopener" aria-label="Instagram de Fuente Küllay"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.3" fill="currentColor" stroke="none"/></svg></a></header>
 <script>document.querySelector("#carga img").src=document.querySelector(".logo").src</script>
-<nav aria-label="Categorías"><a href="#promos">Promociones</a><a href="#fuente">De la fuente</a><a href="#papas">Papas fritas</a><a href="#cafe">Café</a><a href="#bebidas">Para tomar</a><a href="#ubicacion">Ubicación</a></nav>
+<nav aria-label="Categorías"><div class="cinta"><div class="grupo"><a href="#promos">Promociones</a><a href="#fuente">De la fuente</a><a href="#papas">Papas fritas</a><a href="#cafe">Café</a><a href="#bebidas">Para tomar</a><a href="#ubicacion">Ubicación</a></div></div></nav>
 <section id="promos"><div class="in"><h2>Promociones</h2><p>Elige tu favorito y pídelo en promoción.</p><ul>
 {promos}
 </ul><p class="modo">Consumo en el local, retiro y delivery</p></div></section>
@@ -45,6 +45,22 @@ html=f'''<!DOCTYPE html>
 // Fotos del encabezado: cambia cada 4 segundos
 {{const f=[...document.querySelectorAll('.slides i')];let n=0;
 setInterval(()=>{{f[n].classList.remove('ver');n=(n+1)%f.length;f[n].classList.add('ver')}},4000)}}
+// Menú en carrusel (teléfono): avanza lento hacia la derecha, en bucle. Se puede arrastrar y tocar.
+{{const nav=document.querySelector('nav'),cinta=nav.querySelector('.cinta'),g=cinta.firstElementChild;
+const VEL=26,movil=matchMedia('(max-width:699px)'); // VEL: píxeles por segundo
+for(let i=0;i<2;i++){{const c=g.cloneNode(true);c.classList.add('copia');c.setAttribute('aria-hidden','true');c.querySelectorAll('a').forEach(a=>a.tabIndex=-1);cinta.append(c)}}
+let x=0,t0=0,pausa=0,arr=null,movio=false,foco=false;
+const pinta=()=>{{const w=g.offsetWidth;x=((x%w)+w)%w;cinta.style.transform=movil.matches?`translate3d(${{x-w}}px,0,0)`:''}};
+const paso=t=>{{const d=Math.min(t-t0,100)/1000;t0=t;if(movil.matches&&!arr&&!foco&&t>pausa){{x+=VEL*d;pinta()}}requestAnimationFrame(paso)}};
+movil.addEventListener('change',pinta);pinta();requestAnimationFrame(paso);
+nav.addEventListener('pointerdown',e=>{{if(movil.matches){{arr={{p:e.clientX,x}};movio=false}}}});
+addEventListener('pointermove',e=>{{if(arr){{const d=e.clientX-arr.p;if(Math.abs(d)>6)movio=true;if(movio){{x=arr.x+d;pinta();const w=g.offsetWidth;if(Math.abs(d)>w/2){{arr={{p:e.clientX,x}}}}}}}}}});
+const suelta=()=>{{if(arr){{arr=null;pausa=performance.now()+1500}}}};
+addEventListener('pointerup',suelta);addEventListener('pointercancel',suelta);
+nav.addEventListener('click',e=>{{if(movio){{e.preventDefault();movio=false}}}},true);
+nav.addEventListener('dragstart',e=>e.preventDefault());
+nav.addEventListener('focusin',e=>{{if(movil.matches&&e.target.matches(':focus-visible')){{foco=true;x=g.offsetWidth-e.target.offsetLeft+16;pinta();nav.scrollLeft=0}}}});
+nav.addEventListener('focusout',()=>foco=false)}}
 // En tu propio dominio (por ejemplo GitHub Pages) el mapa pasa a ser el de Google Maps interactivo.
 // En la vista previa de Claude no se permiten mapas incrustados: ahí queda la imagen.
 if(/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname)){{

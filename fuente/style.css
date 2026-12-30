@@ -123,3 +123,12 @@ header{min-height:264px;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 2
 header h1{width:min(50%,196px);border-width:7px;box-shadow:0 2px 0 #c9a878,0 5px 0 #b98d50,0 10px 14px #0009,0 20px 34px #0009}
 .ig{width:44px;height:44px}.ig svg{width:24px;height:24px}
 }
+/* Menú: fila normal en computador, carrusel en teléfono */
+.cinta,.grupo{display:contents}.copia{display:none}
+@media(max-width:699px){
+html{scroll-padding-top:62px}
+nav{display:block;padding:0;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cinta{display:flex;width:max-content;will-change:transform}
+.grupo,.copia{display:flex;flex:none;position:relative}
+nav a,nav a:first-child{flex:none;margin:0;padding:14px 17px;font-size:17px;line-height:24px;-webkit-touch-callout:none}
+}
