@@ -2,7 +2,7 @@
 import base64,os,re,urllib.parse
 from PIL import Image
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-amber='#%02x%02x%02x'%Image.open('logo.png').convert('RGB').getpixel((280,60))
+amber='#e9a43b'
 def uri(f): return 'data:image/%s;base64,'%('png' if f.endswith('png') else 'jpeg')+base64.b64encode(open(f,'rb').read()).decode()
 ENV='\n\nDelivery\nDirección: '
 def wa(t): return 'https://wa.me/56956049212?text='+urllib.parse.quote(t)
@@ -29,7 +29,7 @@ html=f'''<!DOCTYPE html>
 <style>
 {css}</style></head><body>
 <div id="carga" role="status" aria-label="Cargando la carta"><img alt=""><i></i></div>
-<header><div class="slides" aria-hidden="true">{slides}</div><h1><img class="logo" src="{uri('logo.png')}" width="560" height="560" alt="Fuente Küllay, desde 2026"></h1><a class="ig" href="https://www.instagram.com/fuentekullay" target="_blank" rel="noopener" aria-label="Instagram de Fuente Küllay"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.3" fill="currentColor" stroke="none"/></svg></a></header>
+<header><div class="slides" aria-hidden="true">{slides}</div><h1><img class="logo" src="{uri('logo.png')}" width="840" height="840" alt="Fuente Küllay, desde 2026"></h1><a class="ig" href="https://www.instagram.com/fuentekullay" target="_blank" rel="noopener" aria-label="Instagram de Fuente Küllay"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.3" fill="currentColor" stroke="none"/></svg></a></header>
 <script>document.querySelector("#carga img").src=document.querySelector(".logo").src</script>
 <nav aria-label="Categorías"><a href="#promos">Promociones</a><a href="#fuente">De la fuente</a><a href="#papas">Papas fritas</a><a href="#cafe">Café</a><a href="#bebidas">Para tomar</a><a href="#ubicacion">Ubicación</a></nav>
 <section id="promos"><div class="in"><h2>Promociones</h2><p>Elige tu favorito y pídelo en promoción.</p><ul>
