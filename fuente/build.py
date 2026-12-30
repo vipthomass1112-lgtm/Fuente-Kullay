@@ -1,0 +1,58 @@
+# Genera ../index.html con todo incluido. Uso: python3 build.py (requiere Pillow)
+import base64,os,re,urllib.parse
+from PIL import Image
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+amber='#%02x%02x%02x'%Image.open('logo.png').convert('RGB').getpixel((280,60))
+def uri(f): return 'data:image/%s;base64,'%('png' if f.endswith('png') else 'jpeg')+base64.b64encode(open(f,'rb').read()).decode()
+ENV='\n\nDelivery\nDirección: '
+def wa(t): return 'https://wa.me/56956049212?text='+urllib.parse.quote(t)
+PED=wa('Hola Fuente Küllay, quiero hacer un pedido')
+def art(n,p,d=''): return f'<article><b>{n}</b><span>{p}</span>'+(f'<p>{d}</p>' if d else '')+'</article>'
+def multi(n,d,ps): return f'<article class="m"><div><b>{n}</b>'+(f'<p>{d}</p>' if d else '')+'</div><dl>'+''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in ps)+'</dl></article>'
+def sec(i,t,img,body): return f'\n<section id="{i}"><div class="tit"><h2>{t}</h2><img src="{uri(img)}" alt=""></div>\n{body}</section>'
+F=[('Italiana','Tomate, palta y mayonesa','3.390 4.950 9.900'),('Chacarero','Poroto verde, tomate, ají verde y mayonesa','3.390 4.950 9.900'),('Brasileño','Palta y queso','3.390 4.950 9.900'),('Luco','Queso mozzarella','3.390 4.950 9.900'),('Luco champiñón','Queso mozzarella y champiñón','3.390 5.550 10.900'),('Completo','Chucrut, tomate y mayonesa','3.390 4.950 9.900'),('A lo pobre','Papas hilo, cebolla caramelizada, huevo frito y ciboulette','3.390 5.550 10.900'),('Gringo','Cebolla caramelizada, huevo frito y ciboulette','3.990 5.550 10.900'),('Küllay','Tomate, palta, mayonesa, queso y champiñón','4.590 5.900 11.500')]
+fuente='<div class="list">'+'\n'.join(multi(n,d,zip(['Vienesa','Ass','Churrasco'],['$'+x for x in p.split()])) for n,d,p in F)+'</div><p class="nota"><b>Opción vegetariana.</b> Elige champiñones u otro vegetal para tu pedido.</p>'
+papas='<div class="list">'+'\n'.join([art('Papas fritas chica','$2.900','400 gr'),art('Papas fritas mediana','$5.900','700 gr'),art('Papas fritas grande','$8.900','1.000 gr'),art('Salchipapas','$6.900'),'<h3>Para acompañar</h3>',art('Tutitos de pollo frito','$5.500','5 unidades'),art('Nuggets 6 / 12','$1.900 / $3.500'),art('Empanadas de queso','$1.200','3 unidades')])+'</div>'
+def tf(n,t,f,d=''): return multi(n,d,[(a,'$'+v) for a,v in (('Tradicional',t),('Frío',f)) if v])
+cafe='<div class="list"><h3>Café de especialidad</h3>'+'\n'.join([tf('Espresso','1.900',0),tf('Capuccino','2.900',0),tf('Americano','2.500',0),tf('Latte','3.300','3.900'),tf('Moccacino','3.500','3.900'),tf('Espresso naranja',0,'4.900'),tf('Café helado',0,'4.900','Espresso con leche y helado'),art('Syrup','$300','Consulta por sabores disponibles'),'<h3>Otros gustitos</h3>',tf('Chai latte','3.800','4.200'),tf('Matcha latte','4.200','5.300'),tf('Chocolate','3.500','3.900')])+'</div>'
+beb='<div class="list"><h3>Más opciones</h3>'+'\n'.join([art('Té de hojas','$2.900','2 tazas en tetera'),art('Té','$1.000'),art('Smoothie','$3.900'),art('Jugo natural','$3.500'),art('Limonada menta jengibre','$3.500'),art('Limonada menta frambuesa','$3.800'),'<h3>Refrescos</h3>',art('Bebida en lata','$1.500'),art('Bebida 1,5 lts','$2.700'),art('Bebida 3 lts','$3.700'),art('Cerveza sin alcohol','$3.900'),art('Jugo néctar 1,5 lts','$2.500'),art('Agua mineral 500 cc','$1.000')])+'</div>'
+P=[('Promo uno','8.990','2 vienesas a elección + papas fritas'),('Promo dos','11.900','3 vienesas a elección + papas fritas'),('Promo tres','11.900','2 ass a elección + papas fritas'),('Promo cuatro','15.900','3 ass a elección + papas fritas'),('Promo cinco','20.900','2 churrascos a elección + 2 cafés americanos o bebidas en lata')]
+promos='\n'.join(f'<li><h3>{n}</h3><strong>${p}</strong><p>{d}</p><a href="{wa(f"Hola Fuente Küllay, quiero pedir la {n.lower()}: {d} (${p})"+ENV)}" target="_blank" rel="noopener" aria-label="Pedir {n.lower()} por WhatsApp">Pedir esta promo</a></li>' for n,p,d in P)
+slides=''.join(f'<i{" class=ver" if n==1 else ""} style="background-image:url({uri(f"foto{n}.jpg")});background-position:{p}"></i>' for n,p in enumerate(['50% 55%','50% 22%','50% 65%','50% 52%','50% 60%'],1))
+css=open('style.css').read().replace('AMBER',amber).replace('PATRON',uri('patron.png'))
+html=f'''<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carta Fuente Küllay</title>
+<meta name="claude:search" content="Carta digital de Fuente Küllay en Graneros con vienesas, ass, churrascos, papas fritas, café de especialidad y bebidas, con precios. Muestra las promociones, botones para pedir por WhatsApp y un mapa. Fondo crema, dibujos a tinta y un encabezado con fotos del local que van cambiando detrás del logo.">
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+{css}</style></head><body>
+<div id="carga" role="status" aria-label="Cargando la carta"><img alt=""><i></i></div>
+<header><div class="slides" aria-hidden="true">{slides}</div><h1><img class="logo" src="{uri('logo.png')}" width="560" height="560" alt="Fuente Küllay, desde 2026"></h1><a class="ig" href="https://www.instagram.com/fuentekullay" target="_blank" rel="noopener" aria-label="Instagram de Fuente Küllay"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.3" fill="currentColor" stroke="none"/></svg></a></header>
+<script>document.querySelector("#carga img").src=document.querySelector(".logo").src</script>
+<nav aria-label="Categorías"><a href="#promos">Promociones</a><a href="#fuente">De la fuente</a><a href="#papas">Papas fritas</a><a href="#cafe">Café</a><a href="#bebidas">Para tomar</a><a href="#ubicacion">Ubicación</a></nav>
+<section id="promos"><div class="in"><h2>Promociones</h2><p>Elige tu favorito y pídelo en promoción.</p><ul>
+{promos}
+</ul><p class="modo">Consumo en el local, retiro y delivery</p></div></section>
+<main>{sec('fuente','De la fuente','completo.png',fuente)}{sec('papas','Papas fritas','papas.png',papas)}{sec('cafe','Café','taza.png',cafe)}{sec('bebidas','Para tomar','vaso.png',beb)}
+<section id="ubicacion"><h2>Dónde estamos</h2><p>Camino Real con Av. La Compañía, Graneros, O’Higgins</p>
+<div id="mapa"><a href="https://maps.app.goo.gl/BMKwZiaWe4923oKH7" target="_blank" rel="noopener"><picture><source media="(min-width:700px)" srcset="{uri('mapa.jpg')}"><img src="{uri('mapa-m.jpg')}" width="680" height="640" alt="Mapa: Fuente Küllay en Camino Real con Av. La Compañía, Graneros"></picture></a><small>Mapa © 2026 Google. Toca para abrirlo.</small></div>
+<a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=-34.0666417,-70.7313387" target="_blank" rel="noopener">Cómo llegar</a></section></main>
+<footer><h2>Pide tu delivery</h2><p>Escríbenos o llámanos al <a href="tel:+56956049212">+56 9 5604 9212</a></p><a class="btn" href="{PED}" target="_blank" rel="noopener">Pedir por WhatsApp</a></footer>
+<a class="btn float" href="{PED}" target="_blank" rel="noopener"><span class="largo">Pedir por </span>WhatsApp</a>
+<script>
+// Fotos del encabezado: cambia cada 4 segundos
+{{const f=[...document.querySelectorAll('.slides i')];let n=0;
+setInterval(()=>{{f[n].classList.remove('ver');n=(n+1)%f.length;f[n].classList.add('ver')}},4000)}}
+// En tu propio dominio (por ejemplo GitHub Pages) el mapa pasa a ser el de Google Maps interactivo.
+// En la vista previa de Claude no se permiten mapas incrustados: ahí queda la imagen.
+if(/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname)){{
+  const f=document.createElement('iframe');
+  f.src='https://maps.google.com/maps?q=-34.0666417,-70.7313387&z=17&hl=es&output=embed';
+  f.title='Mapa de Fuente Küllay';f.loading='lazy';
+  document.getElementById('mapa').replaceChildren(f);
+}}
+</script>
+</body></html>'''
+open('../index.html','w').write(html); print(amber,len(html))
