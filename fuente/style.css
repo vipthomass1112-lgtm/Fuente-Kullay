@@ -132,3 +132,11 @@ nav{display:block;padding:0;overflow:hidden;touch-action:pan-y;user-select:none;
 .grupo,.copia{display:flex;flex:none;position:relative}
 nav a,nav a:first-child{flex:none;margin:0;padding:14px 17px;font-size:17px;line-height:24px;-webkit-touch-callout:none}
 }
+/* WhatsApp: círculo en la esquina en teléfono */
+.float svg{display:none}
+@media(max-width:699px){
+body::after{content:none}
+.float{left:auto;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:58px;height:58px;padding:0;margin:0;display:grid;place-items:center;border-radius:50%;box-shadow:0 4px 14px #0007}
+.float svg{display:block;width:32px;height:32px}.float span{display:none}
+footer .btn{display:block;margin-top:18px}footer{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
